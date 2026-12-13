@@ -60,6 +60,7 @@ const FORM_URL = "";
 // =============================
 const KEY = "carte-dangers-castelnau";
 const ADMIN = location.hash === "#admin";
+window.addEventListener("hashchange", () => location.reload());
 const TYPES = ["Passage piéton","Trottoir étroit ou absent","Piste cyclable coupée ou absente","Carrefour dangereux","Visibilité réduite","Vitesse excessive","Pas de séparation avec la chaussée","Sortie d’école ou de parc sur la route","Abords d’établissement scolaire ou universitaire","Stationnement sur trottoir ou piste","Chaussée ou trottoir dégradé","Éclairage insuffisant","Travaux sans déviation piétonne","Autre"];
 const MODES = ["À pied","Vélo","Trottinette","Poussette","Fauteuil / aide à la mobilité (PMR)"];
 const PUBLICS = ["Écoliers","Étudiants","Personnes âgées","Familles","Riverains"];
