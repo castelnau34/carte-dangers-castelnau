@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte des dangers des déplacements à Castelnau-le-Lez</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;color:#1d2433;display:flex;flex-direction:column;height:100vh}
+header{background:#1f3864;color:#fff;padding:10px 16px}
+header h1{margin:0;font-size:1.15rem}
+header p{margin:2px 0 0;font-size:.85rem;opacity:.9}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:6px 16px;background:#eef1f6;font-size:.85rem}
+.bar select{padding:3px}
+main{flex:1;display:flex;min-height:0}
+#map{flex:1}
+#panel{width:340px;overflow:auto;padding:14px;border-left:1px solid #ccd;font-size:.9rem;background:#fff}
+@media(max-width:760px){main{flex-direction:column}#panel{width:100%;height:42%;border-left:0;border-top:1px solid #ccd}}
+h2{font-size:1.05rem;margin:0 0 8px}
+label{display:block;margin:8px 0 2px;font-weight:600}
+.chk label{display:inline-block;font-weight:400;margin:2px 10px 2px 0}
+input[type=text],input[type=date],select,textarea{width:100%;padding:6px;border:1px solid #aab;border-radius:4px;font:inherit}
+button{padding:6px 10px;border:0;border-radius:4px;background:#1f3864;color:#fff;cursor:pointer;font:inherit;margin:6px 6px 0 0}
+button.sec{background:#e3e7ee;color:#1d2433}
+button.del{background:#a61e1e}
+.pin{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;position:relative;white-space:nowrap}
+.pin .cnt{position:absolute;top:-8px;right:-8px;background:#fff;color:#1d2433;border:1px solid #333;border-radius:9px;min-width:17px;height:17px;font-size:10px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.big{display:inline-block;color:#fff;font-weight:700;font-size:1.3rem;padding:4px 12px;border-radius:6px}
+.badge{display:inline-block;background:#f4d35e;color:#333;border-radius:4px;padding:1px 6px;font-size:.78rem;margin-left:4px}
+.ok{background:#bde5c8}
+.inc{border-top:1px solid #dde;padding:6px 0}
+.leg span{display:inline-block;margin:2px 8px 2px 0}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.muted{color:#667}
+</style>
+</head>
+<body>
+<header>
+<h1>Carte des dangers des déplacements à Castelnau-le-Lez</h1>
+<p>Carte citoyenne pour tous ceux qui vivent et se déplacent à Castelnau-le-Lez</p>
+</header>
+<div class="bar">
+<span>Filtrer :</span>
+<select id="fMode" onchange="redraw()"></select>
+<select id="fPublic" onchange="redraw()"></select>
+<span id="count" class="muted"></span>
+</div>
+<main>
+<div id="map"></div>
+<aside id="panel"></aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// ====== À PERSONNALISER ======
+// Collez ici le contenu du fichier exporté (bouton « Exporter ») pour publier les dangers validés.
+const DATA = [];
+// Lien du formulaire public (Framaforms, Google Forms…) ; laissez vide pour masquer le bouton.
+const FORM_URL = "";
+// =============================
+const KEY = "carte-dangers-castelnau";
+const ADMIN = location.hash === "#admin";
+const TYPES = ["Passage piéton","Trottoir étroit ou absent","Piste cyclable coupée ou absente","Carrefour dangereux","Visibilité réduite","Vitesse excessive","Pas de séparation avec la chaussée","Sortie d’école ou de parc sur la route","Abords d’établissement scolaire ou universitaire","Stationnement sur trottoir ou piste","Chaussée ou trottoir dégradé","Éclairage insuffisant","Travaux sans déviation piétonne","Autre"];
+const MODES = ["À pied","Vélo","Trottinette","Poussette","Fauteuil / aide à la mobilité (PMR)"];
+const PUBLICS = ["Écoliers","Étudiants","Personnes âgées","Familles","Riverains"];
+const PL = {1:"1 · Rare",2:"2 · Fréquent",3:"3 · Quasi systématique"};
+const GL = {1:"1 · Faible (≤ 30 km/h réels)",2:"2 · Modéré (≈ 50 km/h)",3:"3 · Élevé (> 50 km/h ou grand trafic)"};
+const INC = {materiel:"Accident matériel",corporel:"Accident corporel",presque:"Presque-accident",conflit:"Conflit"};
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let data = load(), placing = false, markers;
+function load(){
+  if (ADMIN) { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch(e){} }
+  return JSON.parse(JSON.stringify(DATA));
+}
+function save(){ if (ADMIN) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){} } }
+
+// ---- Score ----
+function isAcc(i){ return i.type === "materiel" || i.type === "corporel"; }
+function score(d){
+  const inc = d.incidents || [];
+  if (inc.some(i => isAcc(i) && i.confirmed)) return 10;
+  const n = inc.filter(i => i.type === "presque" || i.type === "conflit").length;
+  return Math.min(d.p * d.g + Math.min(n * 0.5, 1.5), 9);
+}
+function color(s){ s = Math.round(s); return s >= 10 ? "#2b0a0a" : s >= 8 ? "#d62828" : s >= 6 ? "#f77f00" : s >= 4 ? "#e0b000" : "#2a9d4b"; }
+function worst(d){
+  const a = (d.incidents || []).filter(i => isAcc(i) && i.confirmed);
+  return a.some(i => i.type === "corporel") ? " ✚" : a.length ? " !" : "";
+}
+const pending = d => (d.incidents || []).some(i => isAcc(i) && !i.confirmed);
+
+// ---- Carte ----
+const map = L.map("map").setView([43.6317, 3.9136], 14);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© les contributeurs d’OpenStreetMap"}).addTo(map);
+markers = L.layerGroup().addTo(map);
+map.on("click", e => {
+  if (!ADMIN || !placing) return;
+  placing = false; map.getContainer().style.cursor = "";
+  showForm({id:null, name:"", type:TYPES[0], modes:[], publics:[], p:2, g:2, circ:"", riverain:false, lat:e.latlng.lat, lng:e.latlng.lng, incidents:[]});
+});
+
+function redraw(){
+  markers.clearLayers();
+  const fm = document.getElementById("fMode").value, fp = document.getElementById("fPublic").value;
+  let n = 0;
+  data.forEach(d => {
+    if ((fm && !d.modes.includes(fm)) || (fp && !d.publics.includes(fp))) return;
+    n++;
+    const s = score(d), c = (d.incidents || []).length;
+    const html = `<div class="pin" style="background:${color(s)}">${Math.round(s)}${worst(d)}${c ? `<span class="cnt">${c}</span>` : ""}</div>`;
+    L.marker([d.lat, d.lng], {icon:L.divIcon({html, className:"", iconSize:[30,30], iconAnchor:[15,15]})})
+      .on("click", () => showDanger(d.id)).addTo(markers);
+  });
+  document.getElementById("count").textContent = n + " danger" + (n > 1 ? "s" : "") + " affiché" + (n > 1 ? "s" : "");
+}
+
+// ---- Panneau ----
+const panel = document.getElementById("panel");
+const opts = (list, sel) => list.map(x => `<option ${x === sel ? "selected" : ""}>${esc(x)}</option>`).join("");
+const checks = (name, list, sel) => `<div class="chk">${list.map(x => `<label><input type="checkbox" name="${name}" value="${esc(x)}" ${sel.includes(x) ? "checked" : ""}> ${esc(x)}</label>`).join("")}</div>`;
+const radios = (name, obj, sel) => Object.keys(obj).map(k => `<label style="font-weight:400"><input type="radio" name="${name}" value="${k}" ${+k === sel ? "checked" : ""}> ${esc(obj[k])}</label>`).join("");
+
+function showHome(){
+  panel.innerHTML = `<h2>Comment lire la carte</h2>
+  <p>Chaque pastille indique un danger noté de <b>1 à 10</b>. Le petit chiffre blanc est le nombre d’incidents signalés.</p>
+  <div class="leg"><span><i style="background:#2a9d4b"></i>1-3</span><span><i style="background:#e0b000"></i>4-5</span><span><i style="background:#f77f00"></i>6-7</span><span><i style="background:#d62828"></i>8-9</span><span><i style="background:#2b0a0a"></i>10 : accident confirmé</span></div>
+  <p class="muted">Score = probabilité de situation dangereuse (1-3) × gravité potentielle selon la vitesse réellement pratiquée (1-3), plus 0,5 par presque-accident ou conflit (jusqu’à +1,5), plafonné à 9. Le 10 est réservé aux lieux ayant un accident confirmé.</p>
+  ${FORM_URL ? `<p><a href="${esc(FORM_URL)}" target="_blank" rel="noopener"><button>Proposer un danger</button></a></p>` : ""}
+  ${ADMIN ? `<hr><h2>Administration</h2>
+  <button onclick="startAdd()">+ Ajouter un danger</button>
+  <button class="sec" onclick="exportData()">Exporter</button>
+  <button class="sec" onclick="document.getElementById('imp').click()">Importer</button>
+  <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)">
+  <p class="muted">Les données sont enregistrées dans ce navigateur. Exportez régulièrement, puis collez le contenu dans <code>DATA</code> pour publier.</p>` : ""}`;
+}
+function startAdd(){
+  placing = true; map.getContainer().style.cursor = "crosshair";
+  panel.innerHTML = `<h2>Nouveau danger</h2><p>Cliquez sur la carte à l’endroit du danger.</p><button class="sec" onclick="placing=false;map.getContainer().style.cursor='';showHome()">Annuler</button>`;
+}
+
+function showDanger(id){
+  const d = data.find(x => x.id === id); if (!d) return;
+  const s = score(d), inc = (d.incidents || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  panel.innerHTML = `<button class="sec" onclick="showHome()">← Retour</button>
+  <h2 style="margin-top:10px">${esc(d.name)}</h2>
+  <span class="big" style="background:${color(s)}">${Math.round(s)}${worst(d)}</span>
+  ${pending(d) ? `<span class="badge">accident à confirmer</span>` : ""}
+  <p><b>${esc(d.type)}</b>${d.riverain ? `<span class="badge ok">signalé par un riverain</span>` : ""}</p>
+  <p>Modes concernés : ${esc(d.modes.join(", ") || "—")}<br>Publics : ${esc(d.publics.join(", ") || "—")}</p>
+  <p>Probabilité de situation dangereuse : ${PL[d.p]}<br>Gravité (vitesse pratiquée) : ${GL[d.g]}</p>
+  ${d.circ ? `<p>${esc(d.circ)}</p>` : ""}
+  <h2>Incidents (${inc.length})</h2>
+  ${inc.length ? inc.map(i => `<div class="inc"><b>${esc(i.date)}</b> · ${INC[i.type]}
+    ${isAcc(i) ? (i.confirmed ? `<span class="badge ok">confirmé</span>` : `<span class="badge">à confirmer</span>`) : ""}
+    ${i.comment ? `<br>${esc(i.comment)}` : ""}
+    ${ADMIN ? `<br><button class="sec" onclick="toggleConf(${d.id},${i.id})">${i.confirmed ? "Retirer la confirmation" : "Confirmer"}</button><button class="del" onclick="delInc(${d.id},${i.id})">Supprimer</button>` : ""}</div>`).join("") : `<p class="muted">Aucun incident signalé.</p>`}
+  ${ADMIN ? `<hr><h2>Ajouter un incident</h2>
+  <label>Date</label><input type="date" id="iDate" value="${new Date().toISOString().slice(0, 10)}">
+  <label>Type</label><select id="iType">${Object.keys(INC).map(k => `<option value="${k}">${INC[k]}</option>`).join("")}</select>
+  <label>Commentaire</label><textarea id="iCom" rows="2"></textarea>
+  <label style="font-weight:400"><input type="checkbox" id="iConf"> Accident confirmé (source vérifiée)</label>
+  <button onclick="addInc(${d.id})">Ajouter</button><br>
+  <button class="sec" onclick="showForm(data.find(x=>x.id===${d.id}))">Modifier le danger</button>
+  <button class="del" onclick="delDanger(${d.id})">Supprimer</button>` : ""}`;
+  map.panTo([d.lat, d.lng]);
+}
+
+function showForm(d){
+  panel.innerHTML = `<h2>${d.id ? "Modifier le danger" : "Nouveau danger"}</h2>
+  <label>Nom du lieu</label><input type="text" id="fName" value="${esc(d.name)}" placeholder="Ex. : passage piéton rue de…">
+  <label>Type de danger</label><select id="fType">${opts(TYPES, d.type)}</select>
+  <label>Modes de déplacement concernés</label>${checks("modes", MODES, d.modes)}
+  <label>Publics concernés</label>${checks("publics", PUBLICS, d.publics)}
+  <label>Probabilité de situation dangereuse</label>${radios("p", PL, d.p)}
+  <label>Gravité potentielle (vitesse réellement pratiquée)</label>${radios("g", GL, d.g)}
+  <label>Circonstances</label><textarea id="fCirc" rows="3">${esc(d.circ)}</textarea>
+  <label style="font-weight:400"><input type="checkbox" id="fRiv" ${d.riverain ? "checked" : ""}> Signalé par un riverain</label>
+  <button onclick='saveDanger(${JSON.stringify(d.id)},${d.lat},${d.lng})'>Enregistrer</button>
+  <button class="sec" onclick="${d.id ? `showDanger(${d.id})` : "showHome()"}">Annuler</button>`;
+}
+const vals = n => [...document.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value);
+function saveDanger(id, lat, lng){
+  const name = document.getElementById("fName").value.trim();
+  if (!name) { alert("Indiquez un nom pour ce lieu."); return; }
+  const o = {name, type:document.getElementById("fType").value, modes:vals("modes"), publics:vals("publics"),
+    p:+vals("p")[0], g:+vals("g")[0], circ:document.getElementById("fCirc").value.trim(), riverain:document.getElementById("fRiv").checked, lat, lng};
+  if (id) Object.assign(data.find(x => x.id === id), o);
+  else { o.id = Date.now(); o.incidents = []; data.push(o); id = o.id; }
+  save(); redraw(); showDanger(id);
+}
+function delDanger(id){ if (confirm("Supprimer ce danger et ses incidents ?")) { data = data.filter(x => x.id !== id); save(); redraw(); showHome(); } }
+function addInc(id){
+  const d = data.find(x => x.id === id), type = document.getElementById("iType").value;
+  d.incidents = d.incidents || [];
+  d.incidents.push({id:Date.now(), date:document.getElementById("iDate").value, type, comment:document.getElementById("iCom").value.trim(), confirmed:isAcc({type}) && document.getElementById("iConf").checked});
+  save(); redraw(); showDanger(id);
+}
+function toggleConf(did, iid){ const i = data.find(x => x.id === did).incidents.find(x => x.id === iid); i.confirmed = !i.confirmed; save(); redraw(); showDanger(did); }
+function delInc(did, iid){ const d = data.find(x => x.id === did); d.incidents = d.incidents.filter(x => x.id !== iid); save(); redraw(); showDanger(did); }
+function exportData(){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type:"application/json"}));
+  a.download = "dangers_castelnau.json"; a.click();
+}
+function importData(inp){
+  const f = inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { data = JSON.parse(r.result); save(); redraw(); showHome(); } catch(e){ alert("Fichier invalide."); } };
+  r.readAsText(f);
+}
+
+document.getElementById("fMode").innerHTML = `<option value="">Tous les modes</option>` + opts(MODES, "");
+document.getElementById("fPublic").innerHTML = `<option value="">Tous les publics</option>` + opts(PUBLICS, "");
+redraw(); showHome();
+</script>
+</body>
+</html>
