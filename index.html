@@ -202,7 +202,7 @@ function delInc(did, iid){ const d = data.find(x => x.id === did); d.incidents =
 function exportData(){
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type:"application/json"}));
-  a.download = "dangers_castelnau.json"; a.click);
+  a.download = "dangers_castelnau.json"; a.click();
 }
 function importData(inp){
   const f = inp.files[0]; if (!f) return;
