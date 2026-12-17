@@ -53,335 +53,9 @@ button.del{background:#a61e1e}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 // ====== À PERSONNALISER ======
-// Collez ici le contenu du fichier exporté (bouton « Exporter ») pour publier les dangers validés.
-
-const DATA [
- {
-  "name": "Traversée passage piéton",
-  "type": "Passage piéton",
-  "modes": [
-   "À pied",
-   "Vélo",
-   "Trottinette",
-   "Poussette",
-   "Fauteuil / aide à la mobilité (PMR)"
-  ],
-  "publics": [
-   "Écoliers",
-   "Étudiants",
-   "Personnes âgées",
-   "Familles",
-   "Riverains"
-  ],
-  "p": 3,
-  "g": 3,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.633833398739576,
-  "lng": 3.9211186766624455,
-  "id": 1797199025936,
-  "incidents": [
-   {
-    "id": 1797199033062,
-    "date": "2026-12-13",
-    "type": "materiel",
-    "comment": "",
-    "confirmed": true
-   }
-  ]
- },
- {
-  "name": "Vitesse excessive",
-  "type": "Vitesse excessive",
-  "modes": [
-   "À pied",
-   "Vélo",
-   "Trottinette",
-   "Poussette",
-   "Fauteuil / aide à la mobilité (PMR)"
-  ],
-  "publics": [
-   "Écoliers",
-   "Étudiants",
-   "Personnes âgées",
-   "Familles",
-   "Riverains"
-  ],
-  "p": 3,
-  "g": 2,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.636452138784854,
-  "lng": 3.9194476604461674,
-  "id": 1797199134532,
-  "incidents": []
- },
- {
-  "name": "Non respect priorité à droite",
-  "type": "Carrefour dangereux",
-  "modes": [
-   "Vélo",
-   "Trottinette"
-  ],
-  "publics": [
-   "Écoliers",
-   "Étudiants",
-   "Personnes âgées",
-   "Familles",
-   "Riverains"
-  ],
-  "p": 2,
-  "g": 2,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.636502610044325,
-  "lng": 3.9200726151466374,
-  "id": 1797199194622,
-  "incidents": []
- },
- {
-  "name": "Passage piéton",
-  "type": "Passage piéton",
-  "modes": [
-   "À pied",
-   "Vélo",
-   "Trottinette",
-   "Poussette",
-   "Fauteuil / aide à la mobilité (PMR)"
-  ],
-  "publics": [
-   "Écoliers",
-   "Étudiants",
-   "Personnes âgées",
-   "Familles"
-  ],
-  "p": 3,
-  "g": 3,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.639532749137715,
-  "lng": 3.923728466033936,
-  "id": 1797282996692,
-  "incidents": []
- },
- {
-  "name": "Passage piéton",
-  "type": "Passage piéton",
-  "modes": [
-   "À pied",
-   "Vélo",
-   "Trottinette",
-   "Poussette",
-   "Fauteuil / aide à la mobilité (PMR)"
-  ],
-  "publics": [
-   "Écoliers",
-   "Étudiants",
-   "Personnes âgées",
-   "Familles"
-  ],
-  "p": 2,
-  "g": 2,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.63967056733386,
-  "lng": 3.9240181446075444,
-  "id": 1797283041475,
-  "incidents": []
- },
- {
-  "name": "passage piéton",
-  "type": "Passage piéton",
-  "modes": [
-   "À pied",
-   "Vélo",
-   "Trottinette",
-   "Poussette",
-   "Fauteuil / aide à la mobilité (PMR)"
-  ],
-  "publics": [
-   "Écoliers",
-   "Étudiants",
-   "Personnes âgées",
-   "Familles"
-  ],
-  "p": 2,
-  "g": 3,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.63942792945294,
-  "lng": 3.9247101545333867,
-  "id": 1797283090312,
-  "incidents": []
- },
- {
-  "name": "passage piéton",
-  "type": "Passage piéton",
-  "modes": [
-   "À pied",
-   "Vélo",
-   "Trottinette",
-   "Poussette",
-   "Fauteuil / aide à la mobilité (PMR)"
-  ],
-  "publics": [
-   "Écoliers",
-   "Étudiants",
-   "Personnes âgées",
-   "Familles"
-  ],
-  "p": 2,
-  "g": 3,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.6362118173543,
-  "lng": 3.9262390136718754,
-  "id": 1797283167877,
-  "incidents": []
- },
- {
-  "name": "barrière piste cyclable",
-  "type": "Autre",
-  "modes": [
-   "À pied",
-   "Vélo",
-   "Trottinette",
-   "Poussette",
-   "Fauteuil / aide à la mobilité (PMR)"
-  ],
-  "publics": [],
-  "p": 3,
-  "g": 1,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.631902174701175,
-  "lng": 3.916035890579224,
-  "id": 1797283241154,
-  "incidents": []
- },
- {
-  "name": "fin de piste cyclable",
-  "type": "Piste cyclable coupée ou absente",
-  "modes": [
-   "Vélo",
-   "Trottinette"
-  ],
-  "publics": [
-   "Écoliers",
-   "Étudiants",
-   "Personnes âgées",
-   "Familles"
-  ],
-  "p": 3,
-  "g": 1,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.63924352400811,
-  "lng": 3.924197852611542,
-  "id": 1797283377730,
-  "incidents": []
- },
- {
-  "name": "Passage piéton dangereux",
-  "type": "Passage piéton",
-  "modes": [
-   "À pied",
-   "Vélo",
-   "Trottinette",
-   "Poussette",
-   "Fauteuil / aide à la mobilité (PMR)"
-  ],
-  "publics": [
-   "Écoliers",
-   "Étudiants",
-   "Personnes âgées",
-   "Familles",
-   "Riverains"
-  ],
-  "p": 3,
-  "g": 2,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.631573697375465,
-  "lng": 3.9081287384033208,
-  "id": 1797406385624,
-  "incidents": [
-   {
-    "id": 1797406392611,
-    "date": "2026-12-16",
-    "type": "materiel",
-    "comment": "",
-    "confirmed": true
-   }
-  ]
- },
- {
-  "name": "Passage piéton dangereux",
-  "type": "Passage piéton",
-  "modes": [
-   "À pied",
-   "Vélo",
-   "Trottinette",
-   "Poussette",
-   "Fauteuil / aide à la mobilité (PMR)"
-  ],
-  "publics": [
-   "Écoliers",
-   "Étudiants",
-   "Personnes âgées",
-   "Familles",
-   "Riverains"
-  ],
-  "p": 3,
-  "g": 3,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.63130384763329,
-  "lng": 3.9079087972640996,
-  "id": 1797406444654,
-  "incidents": []
- },
- {
-  "name": "Sortie de parking sans visibilité",
-  "type": "Visibilité réduite",
-  "modes": [],
-  "publics": [],
-  "p": 3,
-  "g": 1,
-  "circ": "Sortie du parking Vicarello, il y a sur la droite déjà les voitures garées qui occultent la visibilité mais en plus un gros panneau de signalisation du parking et un palmier qui finit de couper la vue, on est toujours obligé de s'avancer pour voir mais c'est au risque de se prendre un vélo ou éventuellement une voiture qui tournerait pour entrer dans le parking.",
-  "riverain": false,
-  "lat": 43.63247642331809,
-  "lng": 3.8987812399864197,
-  "id": 1797424960369,
-  "incidents": []
- },
- {
-  "name": "Passage piéton dangereux",
-  "type": "Passage piéton",
-  "modes": [
-   "À pied",
-   "Vélo",
-   "Trottinette",
-   "Poussette",
-   "Fauteuil / aide à la mobilité (PMR)"
-  ],
-  "publics": [
-   "Écoliers",
-   "Étudiants",
-   "Personnes âgées",
-   "Familles",
-   "Riverains"
-  ],
-  "p": 2,
-  "g": 3,
-  "circ": "",
-  "riverain": false,
-  "lat": 43.630424400856256,
-  "lng": 3.8974052667617802,
-  "id": 1797491325571,
-  "incidents": []
- }
-]// Lien du formulaire public (Framaforms, Google Forms…) ; laissez vide pour masquer le bouton.
+// Les dangers sont lus dans le fichier dangers.json, placé dans le même dossier que cette page.
+const DATA_URL = "dangers.json";
+// Lien du formulaire public (Framaforms, Google Forms…) ; laissez vide pour masquer le bouton.
 const FORM_URL = "";
 // =============================
 const KEY = "carte-dangers-castelnau";
@@ -395,10 +69,13 @@ const GL = {1:"1 · Faible (≤ 30 km/h réels)",2:"2 · Modéré (≈ 50 km/h)"
 const INC = {materiel:"Accident matériel",corporel:"Accident corporel",presque:"Presque-accident",conflit:"Conflit"};
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-let data = load(), placing = false, markers;
+let data = [], REMOTE = [], loadError = false, placing = false, markers;
 function load(){
   if (ADMIN) { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch(e){} }
-  return JSON.parse(JSON.stringify(DATA));
+  return JSON.parse(JSON.stringify(REMOTE));
+}
+function resetLocal(){
+  if (confirm("Remplacer vos données locales par la version publiée ?")) { data = JSON.parse(JSON.stringify(REMOTE)); save(); redraw(); showHome(); }
 }
 function save(){ if (ADMIN) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){} } }
 
@@ -449,7 +126,7 @@ const checks = (name, list, sel) => `<div class="chk">${list.map(x => `<label><i
 const radios = (name, obj, sel) => Object.keys(obj).map(k => `<label style="font-weight:400"><input type="radio" name="${name}" value="${k}" ${+k === sel ? "checked" : ""}> ${esc(obj[k])}</label>`).join("");
 
 function showHome(){
-  panel.innerHTML = `<h2>Comment lire la carte</h2>
+  panel.innerHTML = `${loadError ? `<p><span class="badge">Impossible de charger dangers.json : ouvrez la carte depuis son adresse en ligne et vérifiez que le fichier est bien présent.</span></p>` : ""}<h2>Comment lire la carte</h2>
   <p>Chaque pastille indique un danger noté de <b>1 à 10</b>. Le petit chiffre blanc est le nombre d’incidents signalés.</p>
   <div class="leg"><span><i style="background:#2a9d4b"></i>1-3</span><span><i style="background:#e0b000"></i>4-5</span><span><i style="background:#f77f00"></i>6-7</span><span><i style="background:#d62828"></i>8-9</span><span><i style="background:#2b0a0a"></i>10 : accident confirmé</span></div>
   <p class="muted">Score = probabilité de situation dangereuse (1-3) × gravité potentielle selon la vitesse réellement pratiquée (1-3), plus 0,5 par presque-accident ou conflit (jusqu’à +1,5), plafonné à 9. Le 10 est réservé aux lieux ayant un accident confirmé.</p>
@@ -459,7 +136,8 @@ function showHome(){
   <button class="sec" onclick="exportData()">Exporter</button>
   <button class="sec" onclick="document.getElementById('imp').click()">Importer</button>
   <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)">
-  <p class="muted">Les données sont enregistrées dans ce navigateur. Exportez régulièrement, puis collez le contenu dans <code>DATA</code> pour publier.</p>` : ""}`;
+  <button class="sec" onclick="resetLocal()">Revenir à la version publiée</button>
+  <p class="muted">Vos ajouts sont enregistrés dans ce navigateur. Cliquez sur « Exporter » pour obtenir <b>dangers.json</b>, puis envoyez ce fichier sur GitHub pour publier.</p>` : ""}`;
 }
 function startAdd(){
   placing = true; map.getContainer().style.cursor = "crosshair";
@@ -530,12 +208,12 @@ function exportData(){
   try {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([json], {type:"application/json"}));
-    a.download = "dangers_castelnau.json";
+    a.download = "dangers.json";
     document.body.appendChild(a); a.click(); a.remove();
   } catch(e){}
   panel.innerHTML = `<button class="sec" onclick="showHome()">← Retour</button>
   <h2 style="margin-top:10px">Données à copier</h2>
-  <p>Si le téléchargement n’a pas démarré, copiez ce texte et collez-le à la place des crochets de la ligne <code>const DATA = [{"name":"Traversée passage piéton","type":"Passage piéton","modes":["À pied","Vélo","Trottinette","Poussette","Fauteuil / aide à la mobilité (PMR)"],"publics":["Écoliers","Étudiants","Personnes âgées","Familles","Riverains"],"p":3,"g":3,"circ":"","riverain":false,"lat":43.633833398739576,"lng":3.9211186766624455,"id":1797199025936,"incidents":[{"id":1797199033062,"date":"2026-12-13","type":"materiel","comment":"","confirmed":true}]},{"name":"Vitesse excessive","type":"Vitesse excessive","modes":["À pied","Vélo","Trottinette","Poussette","Fauteuil / aide à la mobilité (PMR)"],"publics":["Écoliers","Étudiants","Personnes âgées","Familles","Riverains"],"p":3,"g":2,"circ":"","riverain":false,"lat":43.636452138784854,"lng":3.9194476604461674,"id":1797199134532,"incidents":[]},{"name":"Non respect priorité à droite","type":"Carrefour dangereux","modes":["Vélo","Trottinette"],"publics":["Écoliers","Étudiants","Personnes âgées","Familles","Riverains"],"p":2,"g":2,"circ":"","riverain":false,"lat":43.636502610044325,"lng":3.9200726151466374,"id":1797199194622,"incidents":[]},{"name":"Passage piéton","type":"Passage piéton","modes":["À pied","Vélo","Trottinette","Poussette","Fauteuil / aide à la mobilité (PMR)"],"publics":["Écoliers","Étudiants","Personnes âgées","Familles"],"p":3,"g":3,"circ":"","riverain":false,"lat":43.639532749137715,"lng":3.923728466033936,"id":1797282996692,"incidents":[]},{"name":"Passage piéton","type":"Passage piéton","modes":["À pied","Vélo","Trottinette","Poussette","Fauteuil / aide à la mobilité (PMR)"],"publics":["Écoliers","Étudiants","Personnes âgées","Familles"],"p":2,"g":2,"circ":"","riverain":false,"lat":43.63967056733386,"lng":3.9240181446075444,"id":1797283041475,"incidents":[]},{"name":"passage piéton","type":"Passage piéton","modes":["À pied","Vélo","Trottinette","Poussette","Fauteuil / aide à la mobilité (PMR)"],"publics":["Écoliers","Étudiants","Personnes âgées","Familles"],"p":2,"g":3,"circ":"","riverain":false,"lat":43.63942792945294,"lng":3.9247101545333867,"id":1797283090312,"incidents":[]},{"name":"passage piéton","type":"Passage piéton","modes":["À pied","Vélo","Trottinette","Poussette","Fauteuil / aide à la mobilité (PMR)"],"publics":["Écoliers","Étudiants","Personnes âgées","Familles"],"p":2,"g":3,"circ":"","riverain":false,"lat":43.6362118173543,"lng":3.9262390136718754,"id":1797283167877,"incidents":[]},{"name":"barrière piste cyclable","type":"Autre","modes":["À pied","Vélo","Trottinette","Poussette","Fauteuil / aide à la mobilité (PMR)"],"publics":[],"p":3,"g":1,"circ":"","riverain":false,"lat":43.631902174701175,"lng":3.916035890579224,"id":1797283241154,"incidents":[]},{"name":"fin de piste cyclable","type":"Piste cyclable coupée ou absente","modes":["Vélo","Trottinette"],"publics":["Écoliers","Étudiants","Personnes âgées","Familles"],"p":3,"g":1,"circ":"","riverain":false,"lat":43.63924352400811,"lng":3.924197852611542,"id":1797283377730,"incidents":[]},{"name":"Passage piéton dangereux","type":"Passage piéton","modes":["À pied","Vélo","Trottinette","Poussette","Fauteuil / aide à la mobilité (PMR)"],"publics":["Écoliers","Étudiants","Personnes âgées","Familles","Riverains"],"p":3,"g":2,"circ":"","riverain":false,"lat":43.631573697375465,"lng":3.9081287384033208,"id":1797406385624,"incidents":[{"id":1797406392611,"date":"2026-12-16","type":"materiel","comment":"","confirmed":true}]},{"name":"Passage piéton dangereux","type":"Passage piéton","modes":["À pied","Vélo","Trottinette","Poussette","Fauteuil / aide à la mobilité (PMR)"],"publics":["Écoliers","Étudiants","Personnes âgées","Familles","Riverains"],"p":3,"g":3,"circ":"","riverain":false,"lat":43.63130384763329,"lng":3.9079087972640996,"id":1797406444654,"incidents":[]},{"name":"Sortie de parking sans visibilité","type":"Visibilité réduite","modes":[],"publics":[],"p":3,"g":1,"circ":"Sortie du parking Vicarello, il y a sur la droite déjà les voitures garées qui occultent la visibilité mais en plus un gros panneau de signalisation du parking et un palmier qui finit de couper la vue, on est toujours obligé de s'avancer pour voir mais c'est au risque de se prendre un vélo ou éventuellement une voiture qui tournerait pour entrer dans le parking.","riverain":false,"lat":43.63247642331809,"lng":3.8987812399864197,"id":1797424960369,"incidents":[]}];</code> dans index.html.</p>
+  <p>Le fichier <b>dangers.json</b> a été téléchargé : envoyez-le sur GitHub (Add file, puis Upload files) pour publier. S’il n’est pas apparu, copiez ce texte dans le Bloc-notes et enregistrez-le sous le nom dangers.json.</p>
   <textarea id="exp" rows="14" readonly onclick="this.select()">${esc(json)}</textarea>
   <button onclick="copyExp()">Copier le texte</button>`;
 }
@@ -552,7 +230,11 @@ function importData(inp){
 
 document.getElementById("fMode").innerHTML = `<option value="">Tous les modes</option>` + opts(MODES, "");
 document.getElementById("fPublic").innerHTML = `<option value="">Tous les publics</option>` + opts(PUBLICS, "");
-redraw(); showHome();
+fetch(DATA_URL + "?v=" + Date.now(), {cache:"no-store"})
+  .then(r => { if (!r.ok) throw new Error("http"); return r.json(); })
+  .then(j => { REMOTE = Array.isArray(j) ? j : []; })
+  .catch(() => { loadError = true; })
+  .then(() => { data = load(); redraw(); showHome(); });
 </script>
 </body>
 </html>
